@@ -24,14 +24,15 @@ Then open http://localhost:8080
 
 ## Run in Kubernetes (k3d)
 
-The cluster needs port 8082 on the host mapped to the NodePort 30080:
+The app is exposed through an Ingress (Traefik). The cluster needs host port 8081
+mapped to port 80, where Traefik listens:
 
 ```bash
-k3d cluster create --port 8082:30080@agent:0 -p 8081:80@loadbalancer --agents 2
+k3d cluster create -p 8081:80@loadbalancer --agents 2
 ```
 
 For an existing cluster, add the mapping with
-`k3d cluster edit k3s-default --port-add "8082:30080@agent:0"`.
+`k3d cluster edit k3s-default --port-add "8081:80@loadbalancer"`.
 
 Deploy:
 
@@ -41,5 +42,7 @@ kubectl apply -f manifests/
 kubectl logs deployment/todo-app
 ```
 
-Then open http://localhost:8082
+Then open http://localhost:8081
 
+Request path: `localhost:8081` → Traefik (port 80) → Ingress `todo-app-ingress`
+→ Service `todo-app-svc:1234` (ClusterIP) → container port `3000`.
