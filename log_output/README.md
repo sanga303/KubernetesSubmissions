@@ -42,5 +42,7 @@ kubectl logs -f deployment/log-output
 
 Then open http://localhost:8081
 
-Request path: `localhost:8081` → Traefik (port 80) → Ingress `log-output-ingress`
-→ Service `log-output-svc:2345` (ClusterIP) → container port `3000`.
+The Ingress `log-output-ingress` is shared with the ping-pong application:
+
+- `localhost:8081/` → `log-output-svc:2345` → container port `3000`
+- `localhost:8081/pingpong` → `ping-pong-svc:2346` → ping-pong container port `3000`
